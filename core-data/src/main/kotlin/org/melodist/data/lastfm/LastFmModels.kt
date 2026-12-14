@@ -1,5 +1,6 @@
 package org.melodist.data.lastfm
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /**
@@ -33,11 +34,11 @@ data class LastFmCredentials(
  */
 @Serializable
 data class PendingScrobble(
-    val artist: String,
-    val track: String,
-    val album: String = "",
-    val durationSec: Int = 0,
-    val timestampSec: Long,
+    @SerialName("artist") val artist: String,
+    @SerialName("track") val track: String,
+    @SerialName("album") val album: String = "",
+    @SerialName("durationSec") val durationSec: Int = 0,
+    @SerialName("timestampSec") val timestampSec: Long,
 )
 
 /**

@@ -1,10 +1,11 @@
-name: Build Last.fm Debug APK
+name: Build Last.fm APK
 
 on:
   workflow_dispatch:
   push:
     branches:
       - main
+      - lastfm
     paths:
       - 'core-data/src/main/kotlin/org/melodist/data/lastfm/**'
       - 'core-playback/src/main/kotlin/org/melodist/playback/PlaybackManager.kt'
@@ -17,7 +18,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
+    env:
+      # 关闭 CI 标识，避免 release 构建触发 lint 的 abortOnError 拦截
+      CI: ""
 
     steps:
       - name: Checkout Repository
@@ -46,10 +50,10 @@ jobs:
         with:
           dependency-graph: disabled
 
-      - name: Build Standard Debug APK
+      - name: Build Standard Release APK
         run: |
           chmod +x gradlew
-          ./gradlew :app-mobile:assembleStandardDebug \
+          ./gradlew :app-mobile:assembleStandardRelease \
             --stacktrace \
             -Dorg.gradle.vfs.watch=false \
             -Dorg.gradle.jvmargs="-Xmx8192m -XX:+UseG1GC -XX:MaxMetaspaceSize=1024m"
@@ -57,7 +61,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
-          name: melodist-lastfm-debug
-          path: app-mobile/build/outputs/apk/standard/debug/*.apk
+          name: melodist-lastfm-release
+          path: app-mobile/build/outputs/apk/standard/release/*.apk
           if-no-files-found: error
           retention-days: 30

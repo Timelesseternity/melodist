@@ -1,6 +1,7 @@
 package org.melodist.data.lastfm
 
 import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.FormBody
@@ -8,6 +9,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 import java.security.MessageDigest
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 /**
@@ -146,6 +148,7 @@ class LastFmApi {
                     JSONObject(text)
                 }
             } catch (e: Exception) {
+                if (e is CancellationException) throw e
                 Log.w(TAG, "Last.fm request failed: ${params["method"]}", e)
                 null
             }
@@ -167,7 +170,7 @@ class LastFmApi {
         MessageDigest
             .getInstance("MD5")
             .digest(input.toByteArray(Charsets.UTF_8))
-            .joinToString(separator = "") { "%02x".format(it.toInt() and 0xff) }
+            .joinToString(separator = "") { String.format(Locale.US, "%02x", it.toInt() and 0xff) }
 
     private fun describeError(
         code: Int,
