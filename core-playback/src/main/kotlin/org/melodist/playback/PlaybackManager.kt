@@ -27,6 +27,7 @@ import org.melodist.api.getPlayUrl
 import org.melodist.api.getSongVisualMid
 import org.melodist.data.LyricCacheManager
 import org.melodist.data.download.DownloadManager
+import org.melodist.data.lastfm.LastFmScrobbler
 import org.melodist.model.AudioQualityTier
 import org.melodist.model.LyricLine
 import org.melodist.model.PlaybackSourceContext
@@ -626,10 +627,14 @@ object PlaybackManager {
             onTrackFromCacheConfirmed = { _isCurrentTrackFromCache.value = true },
             onSavePlaybackProgressRequest = { pos -> savePlaybackProgress(pos) },
             onTriggerPrefetchNextSongRequest = { preloadCoordinator.triggerPrefetchNextSong() },
-            onSongActivePlaybackQualified = { song -> analyticsReporter.onSongActivePlaybackQualified(song) },
+            onSongActivePlaybackQualified = { song ->
+                analyticsReporter.onSongActivePlaybackQualified(song)
+                appContext?.let { LastFmScrobbler.onNowPlaying(it, song) }
+            },
             onContextActivePlaybackQualified = { analyticsReporter.onContextActivePlaybackQualified() },
             onSongPlaybackSessionFinishedWithMeta = { song, playedMs, tier, isPauseFlush ->
                 analyticsReporter.onSongPlaybackSessionFinished(song, playedMs, tier, isPauseFlush)
+                appContext?.let { LastFmScrobbler.onPlaybackSettled(it, song, playedMs, isPauseFlush) }
             },
         )
 
@@ -734,6 +739,7 @@ object PlaybackManager {
             DownloadManager.cacheExporter = MediaCacheManager
             LyricCacheManager.init(appCtx)
             LocalLyricAutoMatcher.init(appCtx)
+            LastFmScrobbler.init(appCtx)
             restorePlaybackState()
             if (UserSession.isLoggedIn) {
                 syncFavoriteSongsAsync()
